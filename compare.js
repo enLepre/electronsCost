@@ -68,7 +68,15 @@ function selectBreakEven(){
   el('max-voltage').setAttribute('aria-invalid','false');
 }
 function draw(r,max){ElectronChart.draw(el('comparison-chart'),scenario,r,max);}
+function leavePreviousBreakEven(){
+  if(!scenario.reagent||!scenario.energy)return;
+  const previous=ElectronModel.calculate(scenario).breakEven;
+  // Older versions moved the slider to break-even whenever a source changed.
+  // If that saved voltage is still selected, return to the normal 1 V comparison.
+  if(previous!==null&&Math.abs(scenario.voltage-previous)<=1e-9*Math.max(1,Math.abs(previous)))scenario.voltage=1;
+}
 el('reagent').addEventListener('change',()=>{
+  leavePreviousBreakEven();
   const r=REAGENTS.find(r=>r.id===el('reagent').value);scenario.reagent=r.id;
   scenario.price=r.price;scenario.mass=scenario.legacy?r.legacyMass??r.mass:r.mass;scenario.electrons=scenario.legacy?r.legacyN??r.n:r.n;
   if(r.id==='custom'){openCustom();return;}render();
