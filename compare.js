@@ -71,19 +71,19 @@ function draw(r,max){ElectronChart.draw(el('comparison-chart'),scenario,r,max);}
 el('reagent').addEventListener('change',()=>{
   const r=REAGENTS.find(r=>r.id===el('reagent').value);scenario.reagent=r.id;
   scenario.price=r.price;scenario.mass=scenario.legacy?r.legacyMass??r.mass:r.mass;scenario.electrons=scenario.legacy?r.legacyN??r.n:r.n;
-  if(r.id==='custom'){openCustom();return;}selectBreakEven();render();
+  if(r.id==='custom'){openCustom();return;}render();
 });
 el('valcoe').addEventListener('change',()=>{
   const previous=scenario.energy,mode=el('valcoe').checked?'valcoe':'lcoe';
   scenario=EnergyChoices.switchMetric(scenario,mode);
   el('metric-status').textContent=mode==='valcoe'&&previous!=='custom'&&!scenario.energy.startsWith(previous+'-')?'This source has no verified VALCOE. Solar PV has been selected.':'';
-  selectBreakEven();render();
+  render();
 });
 el('energy').addEventListener('change',()=>{
   el('metric-status').textContent='';
   const mode=el('valcoe').checked?'valcoe':'lcoe';
   const e=ENERGY.find(e=>e.id===el('energy').value);scenario.energy=e.id;scenario.tariff=e.tariff;if(e.id==='custom')scenario.energyMetric=mode;else delete scenario.energyMetric;
-  if(e.id==='custom'){openCustom();return;}selectBreakEven();render();
+  if(e.id==='custom'){openCustom();return;}render();
 });
 function openCustom(){
   // The detailed editor needs a complete scenario; the unchosen side starts with its documented default.
@@ -152,7 +152,7 @@ el('try-example').addEventListener('click',()=>{
   scenario={...emptyScenario(),reagent:defaultReagent.id,energy:defaultEnergy.id};
   el('metric-status').textContent='';
   el('max-voltage').setAttribute('aria-invalid','false');
-  selectBreakEven();render();
+  render();
 });
 
 el('center-break-even').addEventListener('click',()=>{selectBreakEven();render();});
