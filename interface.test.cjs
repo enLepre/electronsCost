@@ -56,7 +56,7 @@ test('selected green hydrogen and solar show comparable populated results',()=>{
 });
 test('source choices and voltage change result and preserve scenario',()=>{
   const b=readyBoot();b.change('reagent','h2-grey');b.change('energy','eu');
-  assert.match(b.get('comparison-status').textContent,/The costs are equal/);
+  assert.match(b.get('comparison-status').textContent,/at 1 V$/);
   const previous=b.get('comparison-chart').innerHTML;b.change('voltage-slider','0.01','input');
   assert.match(b.get('comparison-status').textContent,/Electricity.*cheaper/);assert.notEqual(b.get('comparison-chart').innerHTML,previous);
   const stored=JSON.parse(b.storage.get('electron-cost-scenario'));assert.equal(stored.voltage,.01);
@@ -309,8 +309,8 @@ test('Share offers a selectable link when clipboard access is unavailable',async
 
 test('Try an example loads a complete comparison and Start over clears it',()=>{
  const b=boot();assert.equal(b.get('reagent').value,'');assert.equal(b.get('energy').value,'');
- b.get('try-example').listeners.click();assert.equal(b.get('reagent').value,'h2-green');assert.equal(b.get('energy').value,'solar');assert.match(b.get('comparison-status').textContent,/The costs are equal/);assert.equal(b.get('voltage-comparison').hidden,false);assert.equal(b.get('graph-area').hidden,false);assert.equal(b.get('share-comparison').disabled,false);
- b.change('voltage-slider','3','input');b.get('try-example').listeners.click();assert.match(b.get('comparison-status').textContent,/The costs are equal/);
+ b.get('try-example').listeners.click();assert.equal(b.get('reagent').value,'h2-green');assert.equal(b.get('energy').value,'solar');assert.equal(b.get('voltage-value').textContent,'1 V');assert.match(b.get('comparison-status').textContent,/at 1 V$/);assert.equal(b.get('voltage-comparison').hidden,false);assert.equal(b.get('graph-area').hidden,false);assert.equal(b.get('share-comparison').disabled,false);
+ b.change('voltage-slider','3','input');b.get('try-example').listeners.click();assert.equal(b.get('voltage-value').textContent,'3 V');assert.match(b.get('comparison-status').textContent,/at 3 V$/);
  b.get('start-over').listeners.click();assert.equal(b.get('reagent').value,'');assert.equal(b.get('energy').value,'');assert.equal(b.get('voltage-comparison').hidden,true);
 });
 
@@ -325,19 +325,19 @@ test('example button hides only after both selections and returns after reset',(
  const shared=boot(null,'#green-hydrogen-vs-solar');assert.equal(shared.get('example-footer').hidden,true);
 });
 
-test('choosing sources selects the exact break-even voltage and expands the graph range',()=>{
+test('choosing sources preserves the selected voltage; Center selects break-even',()=>{
  for(const first of ['reagent','energy']){
   const b=boot();b.change(first,first==='reagent'?'li':'us');b.change(first==='reagent'?'energy':'reagent',first==='reagent'?'us':'li');
   let s=JSON.parse(b.storage.get('electron-cost-scenario'));let r=vm.runInContext('ElectronModel.calculate(scenario)',b.context);
-  assert.equal(s.voltage,r.breakEven);assert.ok(s.plotMax>s.voltage);assert.ok(s.voltage>5);assert.match(b.get('comparison-status').textContent,/The costs are equal/);
+  assert.equal(s.voltage,1);assert.ok(s.plotMax>=s.voltage);assert.match(b.get('comparison-status').textContent,/at 1 V$/);
   b.change('voltage-slider','2','input');assert.equal(JSON.parse(b.storage.get('electron-cost-scenario')).voltage,2);
-  b.change('reagent','h2-green');s=JSON.parse(b.storage.get('electron-cost-scenario'));r=vm.runInContext('ElectronModel.calculate(scenario)',b.context);assert.equal(s.voltage,r.breakEven);
-  b.change('energy','solar');b.get('valcoe').checked=true;b.get('valcoe').listeners.change();s=JSON.parse(b.storage.get('electron-cost-scenario'));r=vm.runInContext('ElectronModel.calculate(scenario)',b.context);assert.equal(s.voltage,r.breakEven);
+  b.change('reagent','h2-green');s=JSON.parse(b.storage.get('electron-cost-scenario'));assert.equal(s.voltage,2);
+  b.change('energy','solar');b.get('valcoe').checked=true;b.get('valcoe').listeners.change();s=JSON.parse(b.storage.get('electron-cost-scenario'));assert.equal(s.voltage,2);
  }
 });
 test('source changes handle zero crossing and no finite crossing; shared voltage stays intact',()=>{
  const base=readyBoot();const s=JSON.parse(base.storage.get('electron-cost-scenario'));s.price=0;s.voltage=2;
- const zero=boot(null,'#scenario='+encodeURIComponent(JSON.stringify(s)));zero.change('energy','us');assert.equal(zero.get('voltage-slider').value,'0');
+ const zero=boot(null,'#scenario='+encodeURIComponent(JSON.stringify(s)));zero.change('energy','us');assert.equal(zero.get('voltage-slider').value,'2');
  s.price=5;s.energy='custom';s.tariff=0;s.voltage=2;
  const free=boot(null,'#scenario='+encodeURIComponent(JSON.stringify(s)));free.change('reagent','li');assert.equal(free.get('voltage-slider').value,'2');assert.equal(free.get('center-break-even').disabled,true);
  const shared=boot(null,'#lithium-vs-us-grid?v=2.5');assert.equal(shared.get('voltage-slider').value,'2.5');
