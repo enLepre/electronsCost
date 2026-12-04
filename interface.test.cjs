@@ -310,7 +310,7 @@ test('Share offers a selectable link when clipboard access is unavailable',async
 test('Try an example loads a complete comparison and Start over clears it',()=>{
  const b=boot();assert.equal(b.get('reagent').value,'');assert.equal(b.get('energy').value,'');
  b.get('try-example').listeners.click();assert.equal(b.get('reagent').value,'h2-green');assert.equal(b.get('energy').value,'solar');assert.equal(b.get('voltage-value').textContent,'1 V');assert.match(b.get('comparison-status').textContent,/at 1 V$/);assert.equal(b.get('voltage-comparison').hidden,false);assert.equal(b.get('graph-area').hidden,false);assert.equal(b.get('share-comparison').disabled,false);
- b.change('voltage-slider','3','input');b.get('try-example').listeners.click();assert.equal(b.get('voltage-value').textContent,'3 V');assert.match(b.get('comparison-status').textContent,/at 3 V$/);
+ b.change('voltage-slider','3','input');b.get('try-example').listeners.click();assert.equal(b.get('voltage-value').textContent,'1 V');assert.match(b.get('comparison-status').textContent,/at 1 V$/);
  b.get('start-over').listeners.click();assert.equal(b.get('reagent').value,'');assert.equal(b.get('energy').value,'');assert.equal(b.get('voltage-comparison').hidden,true);
 });
 
