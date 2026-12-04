@@ -82,12 +82,14 @@ el('reagent').addEventListener('change',()=>{
   if(r.id==='custom'){openCustom();return;}render();
 });
 el('valcoe').addEventListener('change',()=>{
+  leavePreviousBreakEven();
   const previous=scenario.energy,mode=el('valcoe').checked?'valcoe':'lcoe';
   scenario=EnergyChoices.switchMetric(scenario,mode);
   el('metric-status').textContent=mode==='valcoe'&&previous!=='custom'&&!scenario.energy.startsWith(previous+'-')?'This source has no verified VALCOE. Solar PV has been selected.':'';
   render();
 });
 el('energy').addEventListener('change',()=>{
+  leavePreviousBreakEven();
   el('metric-status').textContent='';
   const mode=el('valcoe').checked?'valcoe':'lcoe';
   const e=ENERGY.find(e=>e.id===el('energy').value);scenario.energy=e.id;scenario.tariff=e.tariff;if(e.id==='custom')scenario.energyMetric=mode;else delete scenario.energyMetric;
