@@ -5,6 +5,7 @@ const ScenarioNav = (() => {
   function normalize(s) {
     if(!s)return s;
     s={...s};
+    if(s.coproduct===undefined)s.coproduct='none';
     if(['bh4-market','adn','nh3-eu'].includes(s.reagent))s.reagent='custom';
     if(['industry','solar-value','coal-value','nuclear-value','sudan'].includes(s.energy))s.energy='custom';
     return s;
