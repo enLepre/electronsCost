@@ -16,6 +16,7 @@ function annotate(){
   const r=reagent(),e=energy(),cp=COPRODUCTS.find(item=>item.id===state().coproduct);
   $('reagent-type').textContent=r.type + (r.source ? ' · '+r.basis+', editable' : '');
   $('reaction').textContent=($('legacy').checked?'Original workbook chemistry selected. ':'')+r.note;
+  const cpNote=$('coproduct-help');if(cpNote)cpNote.textContent=cp?cp.note+' Product price is inherited from '+(REAGENTS.find(item=>item.id===cp.reagentId)?.name||'the source dataset')+'. Assumes 100% product yield.':'Select a coproduct to credit its ideal product value.';
   $('energy-note').textContent=e.source ? e.basis+' · '+e.period : 'Enter your delivered electricity price.';
   const p=$('provenance');p.replaceChildren();
   p.append('Edited or shared costs are user assumptions. Preset references apply only to the dataset defaults. ');
