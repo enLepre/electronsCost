@@ -70,7 +70,7 @@ test('Details direct load initializes presets, results, chart and ranking',()=>{
   b.get('price').value='99';b.get('inputs').reset(); // native reset remains callable
 });
 test('Details restores edited shared scenarios after initializing defaults',()=>{
-  const s={reagent:'custom',energy:'custom',price:8,mass:50,electrons:4,utilization:60,tariff:.22,voltage:2,faradaic:75,supply:90,amount:100,legacy:false,plotMax:10};
+  const s={reagent:'custom',energy:'custom',coproduct:'none',price:8,mass:50,electrons:4,utilization:60,tariff:.22,voltage:2,faradaic:75,supply:90,amount:100,legacy:false,plotMax:10};
   const b=boot(null,'#scenario='+encodeURIComponent(JSON.stringify(s)),'details.html');
   assert.equal(b.get('price').value,'8');assert.equal(b.get('tariff').value,'0.22');assert.equal(b.get('error').hidden,true);
   assert.deepEqual(JSON.parse(b.storage.get('electron-cost-scenario')),s);
