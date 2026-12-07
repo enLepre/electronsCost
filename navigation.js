@@ -11,7 +11,7 @@ const ScenarioNav = (() => {
   }
   function valid(s) {
     if(s?.energyMetric!==undefined&&!['lcoe','valcoe'].includes(s.energyMetric))return false;
-    if(!s || !REAGENTS.some(r=>r.id===s.reagent) || !ENERGY.some(e=>e.id===s.energy) || typeof s.legacy!=='boolean' || !Number.isFinite(s.plotMax) || s.plotMax<=0) return false;
+    if(!s || !REAGENTS.some(r=>r.id===s.reagent) || !ENERGY.some(e=>e.id===s.energy) || (s.coproduct!=='none' && !COPRODUCTS.some(p=>p.id===s.coproduct)) || typeof s.legacy!=='boolean' || !Number.isFinite(s.plotMax) || s.plotMax<=0) return false;
     try{return Object.values(ElectronModel.calculate(s)).every(v=>typeof v!=='number'||Number.isFinite(v));}catch{return false;}
   }
   function read() {
