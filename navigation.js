@@ -5,14 +5,13 @@ const ScenarioNav = (() => {
   function normalize(s) {
     if(!s)return s;
     s={...s};
-    if(s.coproduct===undefined)s.coproduct='none';
     if(['bh4-market','adn','nh3-eu'].includes(s.reagent))s.reagent='custom';
     if(['industry','solar-value','coal-value','nuclear-value','sudan'].includes(s.energy))s.energy='custom';
     return s;
   }
   function valid(s) {
     if(s?.energyMetric!==undefined&&!['lcoe','valcoe'].includes(s.energyMetric))return false;
-    if(!s || !REAGENTS.some(r=>r.id===s.reagent) || !ENERGY.some(e=>e.id===s.energy) || (s.coproduct!=='none' && !COPRODUCTS.some(p=>p.id===s.coproduct)) || typeof s.legacy!=='boolean' || !Number.isFinite(s.plotMax) || s.plotMax<=0) return false;
+    if(!s || !REAGENTS.some(r=>r.id===s.reagent) || !ENERGY.some(e=>e.id===s.energy) || typeof s.legacy!=='boolean' || !Number.isFinite(s.plotMax) || s.plotMax<=0) return false;
     try{return Object.values(ElectronModel.calculate(s)).every(v=>typeof v!=='number'||Number.isFinite(v));}catch{return false;}
   }
   function read() {
