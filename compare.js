@@ -50,7 +50,7 @@ function render(){
     if(!ScenarioNav.valid(scenario))throw new Error('Check the inputs on the Details page.');
     price('chemical-price',result.chemical,'USD / mol e⁻');
     price('energy-price',result.electrical,'USD / mol e⁻');
-    el('coproduct-note').textContent=result.coproductCredit?'Gross electricity $'+format(result.electricalGross)+' − credit $'+format(result.coproductCredit)+' per mol e⁻':COPRODUCTS.find(item=>item.id===scenario.coproduct)?.note+' Assumes 100% product yield; price from the reagent dataset.' : 'Select an ideal sale-value credit from the reagent dataset.';
+    el('coproduct-note').textContent=result.coproductCredit?'Gross electricity $'+format(result.electricalGross)+' − credit $'+format(result.coproductCredit)+' per mol e⁻. '+(COPRODUCTS.find(item=>item.id===scenario.coproduct)?.note||'')+' Assumes 100% product yield.':'Select an ideal sale-value credit from the reagent dataset.';
     const low=Math.min(Math.abs(result.chemical),Math.abs(result.electrical)),high=Math.max(Math.abs(result.chemical),Math.abs(result.electrical));
     const verdict=result.winner==='equal'?'The costs are equal':result.electrical<0?'The coproduct credit exceeds electricity cost; net cost is negative':(result.winner==='electricity'?'Electricity':'The chemical reagent')+(low===0?' has zero cost':' is ~'+format(high/low,2)+'× cheaper');
     el('center-break-even').disabled=result.breakEven===null||!Number.isFinite(result.breakEven);
