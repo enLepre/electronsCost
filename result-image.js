@@ -44,11 +44,9 @@ const ResultImage = (() => {
     text('USD / mol e⁻', 882, 342, 23, muted, 'center');
     text(format(s.price) + ' USD / kg', 318, 380, 21, muted, 'center');
     text(format(s.tariff) + ' USD / kWh', 882, 380, 21, muted, 'center');
-    if(r.coproductCredit)text('Gross electricity $'+format(r.electricalGross)+' − coproduct credit $'+format(r.coproductCredit)+' per mol e⁻',882,405,17,muted,'center');
-    line(60, 430, 1140);
-    const low = Math.min(Math.abs(r.chemical), Math.abs(r.electrical)), high = Math.max(Math.abs(r.chemical), Math.abs(r.electrical));
+    line(60, 412, 1140);
+    const low = Math.min(r.chemical, r.electrical), high = Math.max(r.chemical, r.electrical);
     const verdict = r.winner === 'equal' ? 'The costs are equal'
-      : r.electrical < 0 ? 'Coproduct credit exceeds electricity cost; net cost is negative'
       : (r.winner === 'electricity' ? 'Electricity' : 'The chemical reagent') +
         (low === 0 ? ' has zero cost' : ' is ~' + format(high / low, 2) + '× cheaper');
     text(verdict + ' at ' + format(s.voltage) + ' V', 600, 467, 32, ink, 'center');
@@ -57,28 +55,25 @@ const ResultImage = (() => {
     // Use the same range, units, nice tick spacing and lines as the live graph.
     const max = Math.max(s.plotMax, s.voltage, .01);
     const left=135, right=990, top=625, bottom=915;
-    const lowCost=Math.min(0,-r.coproductCredit,r.electrical),highCost=Math.max(0,r.chemical,r.slope*max-r.coproductCredit,r.slope*max);
-    const peak=Math.max(Math.abs(lowCost),Math.abs(highCost),1e-12)*1000;
+    const peak=Math.max(r.chemical,r.slope*max,1e-12)*1000;
     const raw=peak/4,power=10**Math.floor(Math.log10(raw));
     const step=([1,2,2.5,5,10].find(n=>n*power>=raw)||10)*power;
-    const ymin=Math.floor(lowCost*1000/step)*step,ymax=Math.max(ymin+step,Math.ceil(highCost*1000/step)*step);
-    const x=v=>left+v/max*(right-left),y=c=>bottom-(c*1000-ymin)/(ymax-ymin)*(bottom-top);
+    const ymax=Math.ceil(peak/step)*step;
+    const x=v=>left+v/max*(right-left),y=c=>bottom-c*1000/ymax*(bottom-top);
     function stroke(x1,y1,x2,y2,color,width=1){
       ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
     }
     function dot(cx,cy,color,radius=5){ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx,cy,radius,0,2*Math.PI);ctx.fill();}
     text('Cost per useful mole of electrons (mUSD/mol e⁻)',60,593,21,muted);
-    for(let value=ymin;value<=ymax+step*.001;value+=step){
-      const cy=bottom-(value-ymin)/(ymax-ymin)*(bottom-top);stroke(left,cy,right,cy,'#ded8ce');text(format(value,3),left-14,cy+6,18,muted,'right');
+    for(let i=0;i<=Math.round(ymax/step);i++){
+      const cy=y(i*step/1000);stroke(left,cy,right,cy,'#ded8ce');text(format(i*step,3),left-14,cy+6,18,muted,'right');
     }
     for(let i=0;i<=4;i++)text(format(max*i/4,3),x(max*i/4),bottom+30,18,muted,'center');
     stroke(x(0),y(r.chemical),x(max),y(r.chemical),'#875f7b',3);
-    if(r.coproductCredit){ctx.setLineDash([5,4]);stroke(x(0),y(0),x(max),y(r.slope*max),'#007f78',1.5);ctx.setLineDash([]);}
-    stroke(x(0),y(-r.coproductCredit),x(max),y(r.slope*max-r.coproductCredit),'#007f78',3);
-    const cy=y(r.chemical),ey=y(r.slope*max-r.coproductCredit),close=Math.abs(cy-ey)<24;
+    stroke(x(0),y(0),x(max),y(r.slope*max),'#007f78',3);
+    const cy=y(r.chemical),ey=y(r.slope*max),close=Math.abs(cy-ey)<24;
     text('Reagent',right+12,cy+(close?(cy>=ey?18:-12):6),19,'#875f7b');
-    text(r.coproductCredit?'Electricity net':'Electricity',right+12,ey+(close?(cy>=ey?-12:18):6),19,'#007f78');
-    if(r.coproductCredit)text('Gross power',right+12,Math.max(top+18,y(r.slope*max)-8),17,'#6c9d98');
+    text('Electricity',right+12,ey+(close?(cy>=ey?-12:18):6),19,'#007f78');
     ctx.setLineDash([5,6]);stroke(x(s.voltage),top,x(s.voltage),bottom,ink);ctx.setLineDash([]);
     dot(x(s.voltage),y(r.chemical),'#875f7b');dot(x(s.voltage),y(r.electrical),'#007f78');
     if(r.breakEven!==null&&r.breakEven<=max){
