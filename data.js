@@ -335,16 +335,6 @@ const REAGENTS = [
     "note": "Enter your purchase price, molar mass and reaction-specific electron equivalents. Starting values are unsourced placeholders."
   }
 ];
-// Ideal sale-value credits for paired anodic/cathodic coproducts.
-// Prices are inherited from the reagent dataset; electronsPerProduct is the
-// stoichiometry for forming the product in the paired half-reaction.
-const COPRODUCTS = [
-  {id:'h2-grey', name:'Hydrogen · grey', reagentId:'h2-grey', mass:2, electronsPerProduct:2, note:'H₂ formation: 2 e⁻ per H₂.'},
-  {id:'h2-green', name:'Hydrogen · green', reagentId:'h2-green', mass:2, electronsPerProduct:2, note:'H₂ formation: 2 e⁻ per H₂.'},
-  {id:'o2-water', name:'Oxygen from water', reagentId:'o2', mass:31.9988, electronsPerProduct:4, note:'Water oxidation: 4 e⁻ per O₂.'},
-  {id:'formic-acid-glycerol', name:'Formic acid from glycerol', reagentId:'formic-acid', mass:46.025, electronsPerProduct:8/3, note:'Assumes glycerol oxidation to formate: 8 e⁻ per 3 HCOOH.'}
-];
-
 const ENERGY = [
   {
     "id": "eu",
