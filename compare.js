@@ -6,7 +6,7 @@ const emptyScenario=()=>({reagent:'',energy:'',price:defaultReagent.price,mass:d
 const sharedScenario=ShareLinks.isShared(location.hash)?ScenarioNav.read():null;
 if(!sharedScenario)ScenarioNav.clear();
 let scenario=sharedScenario||emptyScenario();
-for(const [id,items] of [['reagent',REAGENTS],['energy',ENERGY]])for(const item of items){
+for(const [id,items] of [['reagent',REAGENTS],['energy',ENERGY],['coproduct',COPRODUCTS]])for(const item of items){
   const option=document.createElement('option');option.value=item.id;option.textContent=item.name;el(id).append(option);
 }
 function price(target,value,unit){
