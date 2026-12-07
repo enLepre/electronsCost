@@ -2,7 +2,7 @@
 const el=id=>document.getElementById(id);
 const format=(n,digits=4)=>n===0?'0':Math.abs(n)<.0001||Math.abs(n)>=1e6?n.toExponential(3):n.toLocaleString('en-US',{maximumSignificantDigits:digits}).replaceAll(',', ' ');
 const defaultReagent=REAGENTS.find(r=>r.id==='h2-green'),defaultEnergy=ENERGY.find(e=>e.id==='solar');
-const emptyScenario=()=>({reagent:'',energy:'',price:defaultReagent.price,mass:defaultReagent.mass,electrons:defaultReagent.n,utilization:100,tariff:defaultEnergy.tariff,voltage:1,faradaic:100,supply:100,amount:1,legacy:false,plotMax:5});
+const emptyScenario=()=>({reagent:'',energy:'',price:defaultReagent.price,mass:defaultReagent.mass,electrons:defaultReagent.n,utilization:100,tariff:defaultEnergy.tariff,voltage:1,faradaic:100,supply:100,amount:1,legacy:false,plotMax:5,coproduct:'none'});
 const sharedScenario=ShareLinks.isShared(location.hash)?ScenarioNav.read():null;
 if(!sharedScenario)ScenarioNav.clear();
 let scenario=sharedScenario||emptyScenario();
@@ -19,6 +19,9 @@ function price(target,value,unit){
 }
 function render(){
   EnergyChoices.sync(scenario);el('reagent').value=scenario.reagent;
+  el('coproduct-toggle').checked=scenario.coproduct!=='none';
+  el('coproduct').value=scenario.coproduct==='none'?'h2-grey':scenario.coproduct;
+  el('coproduct').disabled=!el('coproduct-toggle').checked;
   window.SourceDropdowns?.sync();
   const slider=el('voltage-slider');
   const max=Math.max(scenario.plotMax,scenario.voltage,.01);
@@ -47,8 +50,9 @@ function render(){
     if(!ScenarioNav.valid(scenario))throw new Error('Check the inputs on the Details page.');
     price('chemical-price',result.chemical,'USD / mol e⁻');
     price('energy-price',result.electrical,'USD / mol e⁻');
-    const low=Math.min(result.chemical,result.electrical),high=Math.max(result.chemical,result.electrical);
-    const verdict=result.winner==='equal'?'The costs are equal':(result.winner==='electricity'?'Electricity':'The chemical reagent')+(low===0?' has zero cost':' is ~'+format(high/low,2)+'× cheaper');
+    el('coproduct-note').textContent=result.coproductCredit?'Gross electricity $'+format(result.electricalGross)+' − credit $'+format(result.coproductCredit)+' per mol e⁻':'Select an ideal sale-value credit from the reagent dataset.';
+    const low=Math.min(Math.abs(result.chemical),Math.abs(result.electrical)),high=Math.max(Math.abs(result.chemical),Math.abs(result.electrical));
+    const verdict=result.winner==='equal'?'The costs are equal':result.electrical<0?'The coproduct credit exceeds electricity cost; net cost is negative':(result.winner==='electricity'?'Electricity':'The chemical reagent')+(low===0?' has zero cost':' is ~'+format(high/low,2)+'× cheaper');
     el('center-break-even').disabled=result.breakEven===null||!Number.isFinite(result.breakEven);
     el('center-break-even').title=el('center-break-even').disabled?'No finite, unique break-even voltage':'Set voltage to the break-even point';
     el('comparison-status').textContent=verdict+' at '+format(scenario.voltage)+' V';
@@ -102,6 +106,12 @@ function openCustom(){
   if(!scenario.energy)s.tariff=defaultEnergy.tariff;
   ScenarioNav.save(s);location.href=ShareLinks.url(s,new URL('details.html',location.href)).href;
 }
+el('coproduct-toggle').addEventListener('change',()=>{
+  if(el('coproduct-toggle').checked&&scenario.coproduct==='none')scenario.coproduct=el('coproduct').value||'h2-grey';
+  else if(!el('coproduct-toggle').checked)scenario.coproduct='none';
+  el('coproduct').disabled=!el('coproduct-toggle').checked;render();
+});
+el('coproduct').addEventListener('change',()=>{if(el('coproduct-toggle').checked){scenario.coproduct=el('coproduct').value;render();}});
 el('voltage-slider').addEventListener('input',()=>{scenario.voltage=Number(el('voltage-slider').value);render();});
 const chart=el('comparison-chart');
 function position(event){
